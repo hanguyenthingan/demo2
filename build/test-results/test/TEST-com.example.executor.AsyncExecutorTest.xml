@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.executor.AsyncExecutorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-04-21T08:21:29.054Z" hostname="Sis-MacBook-Pro.local" time="0.911">
+  <properties/>
+  <testcase name="unknownTypeIsIgnoredWithoutError()" classname="com.example.executor.AsyncExecutorTest" time="0.366"/>
+  <testcase name="handlersOnlyRunForMatchingType()" classname="com.example.executor.AsyncExecutorTest" time="0.211"/>
+  <testcase name="shutdownDrainsInFlightWork()" classname="com.example.executor.AsyncExecutorTest" time="0.005"/>
+  <testcase name="handlerFailureDoesNotBlockOthers()" classname="com.example.executor.AsyncExecutorTest" time="0.108"/>
+  <testcase name="submitBeforeStartThrows()" classname="com.example.executor.AsyncExecutorTest" time="0.106"/>
+  <testcase name="multipleHandlersForOneTypeAllInvoked()" classname="com.example.executor.AsyncExecutorTest" time="0.108"/>
+  <system-out><![CDATA[15:21:29.105 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:21:29.107 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+15:21:29.422 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:21:29.636 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:21:29.640 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:21:29.641 [async-executor-worker-0] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
+java.lang.RuntimeException: boom
+	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:67)
+	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:115)
+	at com.example.executor.QueuedAsyncExecutor.lambda$dispatch$0(QueuedAsyncExecutor.java:105)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+15:21:29.751 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:21:29.859 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
