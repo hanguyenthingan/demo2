@@ -1,29 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.executor.AsyncExecutorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-04-21T08:21:29.054Z" hostname="Sis-MacBook-Pro.local" time="0.911">
+<testsuite name="com.example.executor.AsyncExecutorTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-04-21T08:39:06.865Z" hostname="Sis-MacBook-Pro.local" time="1.01">
   <properties/>
-  <testcase name="unknownTypeIsIgnoredWithoutError()" classname="com.example.executor.AsyncExecutorTest" time="0.366"/>
-  <testcase name="handlersOnlyRunForMatchingType()" classname="com.example.executor.AsyncExecutorTest" time="0.211"/>
-  <testcase name="shutdownDrainsInFlightWork()" classname="com.example.executor.AsyncExecutorTest" time="0.005"/>
-  <testcase name="handlerFailureDoesNotBlockOthers()" classname="com.example.executor.AsyncExecutorTest" time="0.108"/>
-  <testcase name="submitBeforeStartThrows()" classname="com.example.executor.AsyncExecutorTest" time="0.106"/>
-  <testcase name="multipleHandlersForOneTypeAllInvoked()" classname="com.example.executor.AsyncExecutorTest" time="0.108"/>
-  <system-out><![CDATA[15:21:29.105 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.107 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
-15:21:29.422 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.636 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.640 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.641 [async-executor-worker-0] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
+  <testcase name="submitBeforeStartDoesNotThrow()" classname="com.example.executor.AsyncExecutorTest" time="0.158"/>
+  <testcase name="unknownTypeIsIgnoredWithoutError()" classname="com.example.executor.AsyncExecutorTest" time="0.213"/>
+  <testcase name="submitAwaitableCompletesWhenNoHandlersRegistered()" classname="com.example.executor.AsyncExecutorTest" time="0.107"/>
+  <testcase name="handlersOnlyRunForMatchingType()" classname="com.example.executor.AsyncExecutorTest" time="0.208"/>
+  <testcase name="submitAwaitableCompletesWhenAllHandlersFinish()" classname="com.example.executor.AsyncExecutorTest" time="0.106"/>
+  <testcase name="shutdownDrainsInFlightWork()" classname="com.example.executor.AsyncExecutorTest" time="0.002"/>
+  <testcase name="submitAwaitablePropagatesHandlerException()" classname="com.example.executor.AsyncExecutorTest" time="0.105"/>
+  <testcase name="handlerFailureDoesNotBlockOthers()" classname="com.example.executor.AsyncExecutorTest" time="0.003"/>
+  <testcase name="multipleHandlersForOneTypeAllInvoked()" classname="com.example.executor.AsyncExecutorTest" time="0.105"/>
+  <system-out><![CDATA[15:39:06.918 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:06.920 [Test worker] WARN  c.e.executor.QueuedAsyncExecutor - submit rejected: executor is not running
+15:39:07.024 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.024 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+15:39:07.239 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.240 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+15:39:07.346 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.555 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.661 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.663 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.767 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.768 [async-executor-dispatcher] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
 java.lang.RuntimeException: boom
-	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:67)
-	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:115)
-	at com.example.executor.QueuedAsyncExecutor.lambda$dispatch$0(QueuedAsyncExecutor.java:105)
-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:69)
+	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:176)
+	at com.example.executor.QueuedAsyncExecutor.lambda$runHandler$3(QueuedAsyncExecutor.java:165)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-15:21:29.751 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.859 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.770 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

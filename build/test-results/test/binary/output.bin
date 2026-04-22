@@ -1,17 +1,22 @@
-}15:21:29.105 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-}15:21:29.107 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
-}15:21:29.422 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-}15:21:29.636 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-}15:21:29.640 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-t15:21:29.641 [async-executor-worker-0] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
-!java.lang.RuntimeException: boom
-p	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:67)
-R	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:115)
-]	at com.example.executor.QueuedAsyncExecutor.lambda$dispatch$0(QueuedAsyncExecutor.java:105)
-V	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
-G	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
-^	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
-^	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
-5	at java.base/java.lang.Thread.run(Thread.java:1583)
-}15:21:29.751 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-}15:21:29.859 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:06.918 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+m15:39:06.920 [Test worker] WARN  c.e.executor.QueuedAsyncExecutor - submit rejected: executor is not running
+}15:39:07.024 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:07.024 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+}15:39:07.239 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:07.240 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+}15:39:07.346 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:07.555 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:07.661 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+}15:39:07.663 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+	}15:39:07.767 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+	v15:39:07.768 [async-executor-dispatcher] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
+	!java.lang.RuntimeException: boom
+	p	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:69)
+	R	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:176)
+	_	at com.example.executor.QueuedAsyncExecutor.lambda$runHandler$3(QueuedAsyncExecutor.java:165)
+	_	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
+	^	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	^	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	5	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+}15:39:07.770 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)

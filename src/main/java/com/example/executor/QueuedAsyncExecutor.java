@@ -1,11 +1,15 @@
 package com.example.executor;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,7 +24,7 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
 
     private final ExecutorConfig config;
     private final HandlerRegistry registry;
-    private final BlockingQueue<Task> queue;
+    private final BlockingQueue<Envelope> queue;
     private final ExecutorService pool;
     private final Thread dispatcher;
     private volatile boolean running;
@@ -51,9 +55,24 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
     @Override
     public boolean submit(Task task) {
         if (!running) {
-            throw new IllegalStateException("executor is not running");
+            log.warn("submit rejected: executor is not running");
+            return false;
         }
-        return queue.offer(task);
+        return queue.offer(new Envelope(task, null));
+    }
+
+    @Override
+    public CompletableFuture<Void> submitAwaitable(Task task) {
+        CompletableFuture<Void> completion = new CompletableFuture<>();
+        if (!running) {
+            completion.completeExceptionally(new IllegalStateException("executor is not running"));
+            return completion;
+        }
+        if (!queue.offer(new Envelope(task, completion))) {
+            completion.completeExceptionally(new RejectedExecutionException(
+                    "queue is full (capacity=" + config.queueCapacity() + ")"));
+        }
+        return completion;
     }
 
     @Override
@@ -62,9 +81,14 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
     }
 
     @Override
-    public boolean awaitTermination(Duration timeout) throws InterruptedException {
+    public boolean awaitTermination(Duration timeout) {
         long deadlineNanos = System.nanoTime() + timeout.toNanos();
-        dispatcher.join(Math.max(1L, timeout.toMillis()));
+        try {
+            dispatcher.join(Math.max(1L, timeout.toMillis()));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
         if (dispatcher.isAlive()) {
             dispatcher.interrupt();
         }
@@ -74,18 +98,23 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
             pool.shutdownNow();
             return false;
         }
-        return pool.awaitTermination(remaining, TimeUnit.NANOSECONDS)
-                && !dispatcher.isAlive();
+        try {
+            return pool.awaitTermination(remaining, TimeUnit.NANOSECONDS)
+                    && !dispatcher.isAlive();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private void dispatchLoop() {
         while (running || !queue.isEmpty()) {
             try {
-                Task task = queue.poll(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
-                if (task == null) {
+                Envelope env = queue.poll(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
+                if (env == null) {
                     continue;
                 }
-                dispatch(task);
+                dispatch(env);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
@@ -94,18 +123,50 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
         log.debug("dispatcher exiting");
     }
 
-    private void dispatch(Task task) {
+    private void dispatch(Envelope env) {
+        Task task = env.task();
+        CompletableFuture<Void> completion = env.completion();
         List<TaskHandler<? extends Task>> handlers = registry.lookup(task.type());
+
         if (handlers.isEmpty()) {
             log.warn("no handler registered for task type '{}'", task.type());
+            if (completion != null) {
+                completion.complete(null);
+            }
             return;
         }
+
+        List<CompletableFuture<Void>> futures = new ArrayList<>(handlers.size());
         for (TaskHandler<? extends Task> handler : handlers) {
-            try {
-                pool.submit(() -> invoke(handler, task));
-            } catch (RuntimeException e) {
-                log.error("failed to submit handler for task type '{}'", task.type(), e);
+            futures.add(runHandler(handler, task));
+        }
+
+        if (completion != null) {
+            CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
+                    .whenComplete((v, ex) -> {
+                        if (ex != null) {
+                            completion.completeExceptionally(unwrap(ex));
+                        } else {
+                            completion.complete(null);
+                        }
+                    });
+        } else {
+            for (CompletableFuture<Void> f : futures) {
+                f.exceptionally(ex -> {
+                    log.error("handler failed for task type '{}'", task.type(), unwrap(ex));
+                    return null;
+                });
             }
+        }
+    }
+
+    private CompletableFuture<Void> runHandler(TaskHandler<? extends Task> handler, Task task) {
+        try {
+            return CompletableFuture.runAsync(() -> invoke(handler, task), pool);
+        } catch (RejectedExecutionException e) {
+            CompletableFuture<Void> failed = new CompletableFuture<>();
+            failed.completeExceptionally(e);
+            return failed;
         }
     }
 
@@ -114,8 +175,12 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
         try {
             handler.handle(task);
         } catch (Exception e) {
-            log.error("handler failed for task type '{}'", task.type(), e);
+            throw new CompletionException(e);
         }
+    }
+
+    private static Throwable unwrap(Throwable t) {
+        return (t instanceof CompletionException && t.getCause() != null) ? t.getCause() : t;
     }
 
     private static ThreadFactory workerThreadFactory(String prefix) {
@@ -125,5 +190,8 @@ final class QueuedAsyncExecutor implements AsyncExecutor {
             t.setDaemon(true);
             return t;
         };
+    }
+
+    private record Envelope(Task task, CompletableFuture<Void> completion) {
     }
 }

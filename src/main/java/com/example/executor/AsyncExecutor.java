@@ -1,6 +1,7 @@
 package com.example.executor;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 
 public interface AsyncExecutor {
 
@@ -8,7 +9,9 @@ public interface AsyncExecutor {
 
     boolean submit(Task task);
 
+    CompletableFuture<Void> submitAwaitable(Task task);
+
     void shutdown();
 
-    boolean awaitTermination(Duration timeout) throws InterruptedException;
+    boolean awaitTermination(Duration timeout);
 }

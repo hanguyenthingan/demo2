@@ -23,7 +23,7 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">6</div>
+<div class="counter">9</div>
 <p>tests</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.904s</div>
+<div class="counter">1.007s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,32 +79,47 @@
 </thead>
 <tr>
 <td class="success">handlerFailureDoesNotBlockOthers()</td>
-<td class="success">0.108s</td>
+<td class="success">0.003s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">handlersOnlyRunForMatchingType()</td>
-<td class="success">0.211s</td>
+<td class="success">0.208s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">multipleHandlersForOneTypeAllInvoked()</td>
-<td class="success">0.108s</td>
+<td class="success">0.105s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">shutdownDrainsInFlightWork()</td>
-<td class="success">0.005s</td>
+<td class="success">0.002s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">submitBeforeStartThrows()</td>
+<td class="success">submitAwaitableCompletesWhenAllHandlersFinish()</td>
 <td class="success">0.106s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
+<td class="success">submitAwaitableCompletesWhenNoHandlersRegistered()</td>
+<td class="success">0.107s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">submitAwaitablePropagatesHandlerException()</td>
+<td class="success">0.105s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">submitBeforeStartDoesNotThrow()</td>
+<td class="success">0.158s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
 <td class="success">unknownTypeIsIgnoredWithoutError()</td>
-<td class="success">0.366s</td>
+<td class="success">0.213s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -112,23 +127,27 @@
 <div class="tab">
 <h2>Standard output</h2>
 <span class="code">
-<pre>15:21:29.105 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.107 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
-15:21:29.422 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.636 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.640 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.641 [async-executor-worker-0] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
+<pre>15:39:06.918 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:06.920 [Test worker] WARN  c.e.executor.QueuedAsyncExecutor - submit rejected: executor is not running
+15:39:07.024 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.024 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+15:39:07.239 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.240 [async-executor-dispatcher] WARN  c.e.executor.QueuedAsyncExecutor - no handler registered for task type 'ping'
+15:39:07.346 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.555 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.661 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.663 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.767 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.768 [async-executor-dispatcher] ERROR c.e.executor.QueuedAsyncExecutor - handler failed for task type 'ping'
 java.lang.RuntimeException: boom
-	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:67)
-	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:115)
-	at com.example.executor.QueuedAsyncExecutor.lambda$dispatch$0(QueuedAsyncExecutor.java:105)
-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at com.example.executor.AsyncExecutorTest.lambda$handlerFailureDoesNotBlockOthers$4(AsyncExecutorTest.java:69)
+	at com.example.executor.QueuedAsyncExecutor.invoke(QueuedAsyncExecutor.java:176)
+	at com.example.executor.QueuedAsyncExecutor.lambda$runHandler$3(QueuedAsyncExecutor.java:165)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-15:21:29.751 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
-15:21:29.859 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
+15:39:07.770 [Test worker] INFO  c.e.executor.QueuedAsyncExecutor - async executor started (poolSize=14, queueCapacity=1024)
 </pre>
 </span>
 </div>
@@ -140,7 +159,7 @@ java.lang.RuntimeException: boom
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.0.0</a> at Apr 21, 2026, 3:21:29 PM</p>
+<a href="https://www.gradle.org">Gradle 9.0.0</a> at Apr 21, 2026, 3:39:07 PM</p>
 </div>
 </div>
 </body>

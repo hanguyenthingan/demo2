@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -25,7 +27,7 @@ class AsyncExecutorTest {
     }
 
     @AfterEach
-    void tearDown() throws InterruptedException {
+    void tearDown() {
         executor.shutdown();
         executor.awaitTermination(Duration.ofSeconds(5));
     }
@@ -79,15 +81,54 @@ class AsyncExecutorTest {
     }
 
     @Test
-    void submitBeforeStartThrows() {
+    void submitBeforeStartDoesNotThrow() {
         AsyncExecutor fresh = new DefaultAsyncExecutorFactory()
                 .create(ExecutorConfig.defaults(), new HandlerRegistry());
-        assertThatThrownBy(() -> fresh.submit(new PingTask("x")))
-                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(fresh.submit(new PingTask("x"))).isFalse();
+
+        CompletableFuture<Void> future = fresh.submitAwaitable(new PingTask("x"));
+        assertThat(future).isCompletedExceptionally();
+        assertThatThrownBy(() -> future.get(1, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .hasRootCauseInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void shutdownDrainsInFlightWork() throws InterruptedException {
+    void submitAwaitableCompletesWhenAllHandlersFinish() throws Exception {
+        AtomicInteger counter = new AtomicInteger();
+        registry.register("ping", (PingTask t) -> counter.incrementAndGet());
+        registry.register("ping", (PingTask t) -> counter.incrementAndGet());
+
+        CompletableFuture<Void> future = executor.submitAwaitable(new PingTask("x"));
+        future.get(2, TimeUnit.SECONDS);
+
+        assertThat(future).isCompleted();
+        assertThat(counter.get()).isEqualTo(2);
+    }
+
+    @Test
+    void submitAwaitablePropagatesHandlerException() {
+        registry.register("ping", (PingTask t) -> {
+            throw new RuntimeException("boom");
+        });
+
+        CompletableFuture<Void> future = executor.submitAwaitable(new PingTask("x"));
+
+        assertThatThrownBy(() -> future.get(2, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .hasRootCauseMessage("boom");
+    }
+
+    @Test
+    void submitAwaitableCompletesWhenNoHandlersRegistered() throws Exception {
+        CompletableFuture<Void> future = executor.submitAwaitable(new PingTask("x"));
+        future.get(2, TimeUnit.SECONDS);
+        assertThat(future).isCompleted();
+    }
+
+    @Test
+    void shutdownDrainsInFlightWork() {
         CountDownLatch ran = new CountDownLatch(3);
         registry.register("ping", (PingTask t) -> ran.countDown());
 
